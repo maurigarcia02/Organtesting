@@ -1,40 +1,155 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 
-const DayColumn = ({ day, events }) => {
-  const getEventsForDay = (day) => {
-    return events.filter((event) => {
-      const eventDate = new Date(event.startDateTime).toDateString();
-      return eventDate === day.toDateString();
-    });
+const HOUR_HEIGHT = 40; // px per hour, must match the CSS gradient
+const SNAP_MINUTES = 15;
+const DAY_HEIGHT = HOUR_HEIGHT * 24;
+
+const yToMinutes = (y) => {
+  const clamped = Math.max(0, Math.min(y, DAY_HEIGHT));
+  const minutes = (clamped / HOUR_HEIGHT) * 60;
+  return Math.round(minutes / SNAP_MINUTES) * SNAP_MINUTES;
+};
+
+const minutesToY = (minutes) => (minutes / 60) * HOUR_HEIGHT;
+
+function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
+  const [isOver, setIsOver] = useState(false);
+  const [selection, setSelection] = useState(null); // { startMin, endMin }
+  const bodyRef = useRef(null);
+  const anchorRef = useRef(null);
+  const selectionRef = useRef(null);
+  const isSelecting = selection !== null;
+
+  const dayEvents = events.filter(
+    (e) => new Date(e.startDateTime).toDateString() === day.toDateString()
+  );
+
+  // ----- Drag to move -----
+  const handleDragStart = (e, eventId) => {
+    e.dataTransfer.setData("text/plain", eventId);
+    e.dataTransfer.effectAllowed = "move";
   };
 
-  // css and html for the day column and events 
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setIsOver(true);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsOver(false);
+    const eventId = e.dataTransfer.getData("text/plain");
+    if (eventId) onMoveEvent(eventId, day);
+  };
+
+  // ----- Drag to create -----
+  const getMinutes = (clientY) => {
+    const rect = bodyRef.current.getBoundingClientRect();
+    return yToMinutes(clientY - rect.top);
+  };
+
+  const handleMouseDown = (e) => {
+    if (e.button !== 0 || e.target.closest(".event")) return; // Only left click and not on an event
+    const startMin = getMinutes(e.clientY); 
+    anchorRef.current = startMin;
+    const sel = { startMin, endMin: startMin };
+    selectionRef.current = sel;
+    setSelection(sel);
+  };
+
+  useEffect(() => {
+    if (!isSelecting) return;
+
+    const handleMouseMove = (e) => {
+      const current = getMinutes(e.clientY);
+      const anchor = anchorRef.current;
+      const next = {
+        startMin: Math.min(anchor, current),
+        endMin: Math.max(anchor, current),
+      };
+      selectionRef.current = next;
+      setSelection(next);
+    };
+
+    const handleMouseUp = () => {
+      const { startMin, endMin } = selectionRef.current; // Get the final selection
+      selectionRef.current = null;
+      anchorRef.current = null;
+      setSelection(null);
+
+      // Require a different end point
+      if (endMin === startMin) return;
+
+      const start = new Date(day);
+      start.setHours(0, startMin, 0, 0);
+      const end = new Date(day);
+      end.setHours(0, endMin, 0, 0);
+
+      onCreateEvent(start, end);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSelecting, day, onCreateEvent]);
+
   return (
-    <div className="day-column">
+    <div
+      className={`day-column ${isOver ? "drag-over" : ""}`}
+      onDragOver={handleDragOver}
+      onDragLeave={() => setIsOver(false)}
+      onDrop={handleDrop}
+    >
       <h3>{day.toDateString()}</h3>
-      <div className="events">
-        {getEventsForDay(day).map((event) => {
-          const startTime = new Date(event.startDateTime).getHours();
-          const endTime = new Date(event.endDateTime).getHours();
-          const duration = endTime - startTime;
+
+      <div
+        ref={bodyRef}
+        className="day-body"
+        style={{ height: DAY_HEIGHT }}
+        onMouseDown={handleMouseDown}
+      >
+        {selection && (
+          <div
+            className="selection-preview"
+            style={{
+              top: minutesToY(selection.startMin),
+              height: Math.max(
+                minutesToY(selection.endMin - selection.startMin),
+                minutesToY(SNAP_MINUTES)
+              ),
+            }}
+          />
+        )}
+
+        {dayEvents.map((event) => {
+          const start = new Date(event.startDateTime);
+          const end = new Date(event.endDateTime);
+          const startMin = start.getHours() * 60 + start.getMinutes();
+          const duration = (end - start) / 60000;
 
           return (
             <div
-              key={event.id}
+              key={event._id}
               className="event"
+              draggable
+              onDragStart={(e) => handleDragStart(e, event._id)}
               style={{
-                top: `${startTime * 50}px`, // Position based on start time
-                height: `${duration * 50}px`, // Height based on duration
+                top: minutesToY(startMin),
+                height: Math.max(minutesToY(duration), 20),
               }}
             >
-              <h4>{event.name}</h4>
-              <p>{event.description}</p>
+              {event.name}
             </div>
           );
         })}
       </div>
     </div>
   );
-};
+}
 
 export default DayColumn;

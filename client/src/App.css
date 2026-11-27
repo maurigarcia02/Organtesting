@@ -30,7 +30,7 @@ h1 {
   border: 1px solid #333; /* Darker border */
   padding: 10px;
   position: relative;
-  height: 800px; /* Represents 24 hours (50px per hour) */
+  height: 1200px; /* Represents 24 hours (50px per hour) */
   background-color: #1e1e1e; /* Dark gray background for each day */
   overflow: hidden; /* Prevent content from overflowing */
   color: #ffffff; /* White text */
@@ -85,4 +85,66 @@ button {
 
 button:hover {
   background-color: #444; /* Slightly lighter on hover */
+}
+
+form {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+form input, form button {
+  padding: 10px;
+  font-size: 16px;
+}
+
+form button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+form button:hover {
+  background-color: #0056b3;
+}
+
+/* ...existing code... */
+.day-body {
+  position: relative;
+  user-select: none;
+  cursor: crosshair;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 39px,
+    #e0e0e0 39px,
+    #e0e0e0 40px
+  ); /* hour lines, matches HOUR_HEIGHT = 40 */
+}
+
+.selection-preview {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  background: rgba(0, 120, 255, 0.3);
+  border: 1px solid #0078ff;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.event {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  overflow: hidden;
+  padding: 2px 4px;
+  font-size: 12px;
+  background: #0078ff;
+  color: #fff;
+  border-radius: 4px;
+  cursor: grab;
 }
