@@ -3,6 +3,8 @@ import DayColumn from "./Components/DayColumn";
 import EventForm from "./Components/EventForm";
 import "./App.css";
 
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5001";
+
 function App() {
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState([]); // Initialize with an empty array
@@ -11,7 +13,7 @@ function App() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await fetch("http://localhost:5001/api/events"); // Replace with your API URL
+        const response = await fetch(`${API_URL}/api/events`); // Replace with your API URL
         const data = await response.json();
         setEvents(data); // Update state with fetched events
       } catch (error) {
@@ -57,7 +59,7 @@ function App() {
     };
 
     try {
-      const response = await fetch("http://localhost:5001/api/events", {
+      const response = await fetch(`${API_URL}/api/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newEvent),
@@ -72,7 +74,7 @@ function App() {
 
   // Move an event to a different day (drag and drop), keeping its time
   const handleMoveEvent = async (eventId, newDay) => {
-    const original = events.find((e) => e._id === eventId);
+    const original = events.find((e) => e._id === eventId); // Find the original event by ID
     if (!original) return;
 
     const oldStart = new Date(original.startDateTime);
@@ -94,7 +96,7 @@ function App() {
     setEvents((prev) => prev.map((e) => (e._id === eventId ? updated : e)));
 
     try {
-      const response = await fetch(`http://localhost:5001/api/events/${eventId}`, {
+      const response = await fetch(`${API_URL}/api/events/${eventId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updated),
