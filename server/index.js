@@ -5,6 +5,22 @@ const mongoose = require("mongoose");
 const app = express();
 const PORT = 5001;
 
+app.put("/api/events/:id", async (req, res) => {
+  try {
+    const { name, description, startDateTime, endDateTime } = req.body;
+    const updated = await Event.findByIdAndUpdate(
+      req.params.id,
+      { name, description, startDateTime, endDateTime },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: "Not found" });
+    res.json(updated);
+  } catch (error) {
+    console.error("Error updating event:", error);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 // Middleware
 app.use(cors({
     origin: "*", // Allow all origins
