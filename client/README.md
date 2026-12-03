@@ -68,3 +68,13 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+
+# Production commands to server
+
+cd ~/Organtesting/client
+npm run build
+sudo npm install -g serve pm2
+pm2 start "serve -s build -l 3000" --name frontend
+pm2 start ~/Organtesting/server/index.js --name backend
+pm2 save && pm2 startup
