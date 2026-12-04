@@ -34,6 +34,33 @@ const EventForm = ({ onAddEvent }) => {
     }
   };
 
+  const handleCreateEvent = async (start, end) => {
+    const name = window.prompt("Event name:");
+    if (!name) return;
+
+    const newEvent = {
+      name,
+      description: "",
+      startDateTime: toLocalISO(start),
+      endDateTime: toLocalISO(end),
+    };
+
+    try {
+      const response = await fetch(`${API_URL}/api/events`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newEvent),
+      });
+
+      if (!response.ok) throw new Error("Failed to add event");
+
+      const savedEvent = await response.json();
+      handleAddEvent(savedEvent);
+    } catch (error) {
+      console.error("Error creating event:", error);
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit}>
       <input
