@@ -18,16 +18,31 @@ h1 {
 /* Week View Styling */
 .week-view {
   display: grid;
-  grid-template-columns: repeat(7, 1fr); /* 7 equal columns for each day */
-  gap: 10px; /* Space between columns */
+  grid-template-columns: 70px repeat(7, 1fr);
+  gap: 0;/* Space between columns */
+  /* 
   margin-top: 20px;
   width: 100%; /* Ensure it spans the full width */
-  height: auto; /* Allow it to adjust based on content */
+  /* height: auto; /* Allow it to adjust based on content */
+}
+
+.time-gutter {
+  padding: 10px 0 10px 10px;   /* same vertical padding as .day-column */
+  background-color: #1e1e1e;
+  color: #fff;
+  border: 1px solid #333;
+  border-right: none;
+}
+
+.time-gutter-body {
+  position: relative;
 }
 
 /* Day Column Styling */
 .day-column {
+  
   border: 1px solid #333;
+  border-left: none; /* avoid double borders between days */
   padding: 10px;
   position: relative;
   height: auto; /* was 1200px, clipped the 960px day body */
@@ -151,13 +166,12 @@ form button:hover {
 
 .hour-label {
   position: absolute;
-  left: 4px;
-  font-size: 10px;
+  right: 6px;
+  font-size: 11px;
   line-height: 1;
-  padding-top: 2px;
-  color: rgba(255, 255, 255, 0.4);
-  pointer-events: none; /* keeps drag-to-create working */
-  z-index: 0;
+  color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-125%); /* centers the label on its hour line */
+  white-space: nowrap;
 }
 
 .day-body .event,

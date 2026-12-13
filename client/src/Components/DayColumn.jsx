@@ -122,17 +122,8 @@ function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
         style={{ height: DAY_HEIGHT }}
         onMouseDown={handleMouseDown}
       >
-        {/* Hour labels underlay (rendered first so events appear on top) */}
-        {HOURS.map((hour) => (
-          <div
-            key={hour}
-            className="hour-label"
-            style={{ top: hour * HOUR_HEIGHT }}
-          >
-            {formatHour(hour)}
-          </div>
-        ))}
         
+
         {selection && (
           <div
             className="selection-preview"

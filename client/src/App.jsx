@@ -5,6 +5,16 @@ import "./App.css";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5001";
 
+const HOUR_HEIGHT = 40; // must match DayColumn
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+
+// 0 -> "12 a.m.", 13 -> "1 p.m."
+const formatHour = (hour) => {
+  const suffix = hour < 12 ? "a.m." : "p.m.";
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h} ${suffix}`;
+};
+
 function App() {
   const [date, setDate] = useState(new Date());
   const [events, setEvents] = useState([]); // Initialize with an empty array
@@ -116,6 +126,20 @@ function App() {
       <EventForm onAddEvent={handleAddEvent} />
 
       <div className="week-view">
+      <div className="time-gutter">
+          <h3 className="time-gutter-header">&nbsp;</h3>
+          <div className="time-gutter-body" style={{ height: HOUR_HEIGHT * 24 }}>
+            {HOURS.map((hour) => (
+              <div
+                key={hour}
+                className="hour-label"
+                style={{ top: hour * HOUR_HEIGHT }}
+              >
+                {formatHour(hour)}
+              </div>
+            ))}
+          </div>
+        </div>
         {daysOfWeek.map((day, index) => (
           <DayColumn
             key={index}
