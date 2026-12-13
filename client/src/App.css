@@ -27,13 +27,13 @@ h1 {
 
 /* Day Column Styling */
 .day-column {
-  border: 1px solid #333; /* Darker border */
+  border: 1px solid #333;
   padding: 10px;
   position: relative;
-  height: 1200px; /* Represents 24 hours (50px per hour) */
-  background-color: #1e1e1e; /* Dark gray background for each day */
-  overflow: hidden; /* Prevent content from overflowing */
-  color: #ffffff; /* White text */
+  height: auto; /* was 1200px, clipped the 960px day body */
+  background-color: #1e1e1e;
+  overflow: hidden;
+  color: #ffffff;
 }
 
 .day-column h3 {
@@ -119,11 +119,11 @@ form button:hover {
   cursor: crosshair;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent,
-    transparent 39px,
-    #e0e0e0 39px,
-    #e0e0e0 40px
-  ); /* hour lines, matches HOUR_HEIGHT = 40 */
+    #444 0,
+    #444 1px,
+    transparent 1px,
+    transparent 40px
+  );/* hour lines, matches HOUR_HEIGHT = 40 */
 }
 
 .selection-preview {
@@ -147,4 +147,20 @@ form button:hover {
   color: #fff;
   border-radius: 4px;
   cursor: grab;
+}
+
+.hour-label {
+  position: absolute;
+  left: 4px;
+  font-size: 10px;
+  line-height: 1;
+  padding-top: 2px;
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none; /* keeps drag-to-create working */
+  z-index: 0;
+}
+
+.day-body .event,
+.day-body .selection-preview {
+  z-index: 1;
 }

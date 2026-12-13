@@ -12,6 +12,15 @@ const yToMinutes = (y) => {
 
 const minutesToY = (minutes) => (minutes / 60) * HOUR_HEIGHT;
 
+// 0 -> "12 a.m.", 13 -> "1 p.m."
+const formatHour = (hour) => {
+  const suffix = hour < 12 ? "a.m." : "p.m.";
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h} ${suffix}`;
+};
+
+const HOURS = Array.from({ length: 24 }, (_, i) => i);
+
 function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
   const [isOver, setIsOver] = useState(false);
   const [selection, setSelection] = useState(null); // { startMin, endMin }
@@ -113,6 +122,17 @@ function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
         style={{ height: DAY_HEIGHT }}
         onMouseDown={handleMouseDown}
       >
+        {/* Hour labels underlay (rendered first so events appear on top) */}
+        {HOURS.map((hour) => (
+          <div
+            key={hour}
+            className="hour-label"
+            style={{ top: hour * HOUR_HEIGHT }}
+          >
+            {formatHour(hour)}
+          </div>
+        ))}
+        
         {selection && (
           <div
             className="selection-preview"
