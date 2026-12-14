@@ -82,9 +82,9 @@ function App() {
     }
   };
 
-  // Move an event to a different day (drag and drop), keeping its time
-  const handleMoveEvent = async (eventId, newDay) => {
-    const original = events.find((e) => e._id === eventId); // Find the original event by ID
+  // Move an event to a new day and/or time (drag and drop)
+  const handleMoveEvent = async (eventId, newDay, newStartMin) => {
+    const original = events.find((e) => e._id === eventId);
     if (!original) return;
 
     const oldStart = new Date(original.startDateTime);
@@ -92,8 +92,11 @@ function App() {
     const duration = oldEnd - oldStart;
 
     const newStart = new Date(newDay);
-    newStart.setHours(oldStart.getHours(), oldStart.getMinutes(), 0, 0);
-    if (newStart.toDateString() === oldStart.toDateString()) return;
+    newStart.setHours(0, newStartMin, 0, 0);
+
+    // Nothing changed
+    if (newStart.getTime() === oldStart.getTime()) return;
+
     const newEnd = new Date(newStart.getTime() + duration);
 
     const updated = {

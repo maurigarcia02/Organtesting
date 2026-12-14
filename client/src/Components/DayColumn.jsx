@@ -4,6 +4,8 @@ const HOUR_HEIGHT = 40; // px per hour, must match the CSS gradient
 const SNAP_MINUTES = 15;
 const DAY_HEIGHT = HOUR_HEIGHT * 24;
 
+let grabOffset = 0; // shared between columns during a drag
+
 const yToMinutes = (y) => {
   const clamped = Math.max(0, Math.min(y, DAY_HEIGHT));
   const minutes = (clamped / HOUR_HEIGHT) * 60;
@@ -24,10 +26,14 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
   const [isOver, setIsOver] = useState(false);
   const [selection, setSelection] = useState(null); // { startMin, endMin }
+  
   const bodyRef = useRef(null);
   const anchorRef = useRef(null);
   const selectionRef = useRef(null);
   const isSelecting = selection !== null;
+  
+  const grabOffsetRef = useRef(0); // px between event top and cursor on drag start
+  
 
   const dayEvents = events.filter(
     (e) => new Date(e.startDateTime).toDateString() === day.toDateString()
@@ -35,6 +41,8 @@ function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
 
   // ----- Drag to move -----
   const handleDragStart = (e, eventId) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    grabOffsetRef.current = e.clientY - rect.top;
     e.dataTransfer.setData("text/plain", eventId);
     e.dataTransfer.effectAllowed = "move";
   };
@@ -44,12 +52,16 @@ function DayColumn({ day, events, onMoveEvent, onCreateEvent }) {
     e.dataTransfer.dropEffect = "move";
     setIsOver(true);
   };
-
+  // ---- Drop to move -----
   const handleDrop = (e) => {
     e.preventDefault();
     setIsOver(false);
     const eventId = e.dataTransfer.getData("text/plain");
-    if (eventId) onMoveEvent(eventId, day);
+    if (!eventId) return;
+
+    const rect = bodyRef.current.getBoundingClientRect();
+    const newStartMin = yToMinutes(e.clientY - rect.top - grabOffsetRef.current); // Adjust for the grab offset
+    onMoveEvent(eventId, day, newStartMin);
   };
 
   // ----- Drag to create -----
